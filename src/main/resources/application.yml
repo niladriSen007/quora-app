@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: Quora-app
+  data:
+    mongodb:
+      uri: mongodb+srv://nil:nil@cluster0.dknf57d.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+      database: quora-db
+      auto-index-creation: true
+server:
+  port: 6000
+  servlet:
+    context-path: /api/v1/quora
