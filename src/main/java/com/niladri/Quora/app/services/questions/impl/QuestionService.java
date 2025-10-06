@@ -4,9 +4,11 @@ import com.niladri.Quora.app.dtos.events.ViewCountEvent;
 import com.niladri.Quora.app.dtos.questions.QuestionRequest;
 import com.niladri.Quora.app.dtos.questions.QuestionResponse;
 import com.niladri.Quora.app.mapper.Mapper;
+import com.niladri.Quora.app.models.elasticsearch.QuestionElasticDocument;
 import com.niladri.Quora.app.models.likes.TargetType;
 import com.niladri.Quora.app.models.questions.Question;
 import com.niladri.Quora.app.producers.KafkaProducer;
+import com.niladri.Quora.app.repositories.elasticsearch.QuestionElasticRepository;
 import com.niladri.Quora.app.repositories.questions.QuestionRepository;
 import com.niladri.Quora.app.services.elasticsearch.IQuestionElasticService;
 import com.niladri.Quora.app.services.questions.IQuestionService;
@@ -20,6 +22,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +31,7 @@ public class QuestionService implements IQuestionService {
 
     private final QuestionRepository questionRepository;
     private final KafkaProducer kafkaProducer;
-
+    private final QuestionElasticRepository questionElasticRepository;
     private final IQuestionElasticService questionElasticService;
 
     @Override
@@ -85,5 +88,10 @@ public class QuestionService implements IQuestionService {
         return questionRepository.deleteById(id)
                 .doOnSuccess(response -> log.info("Question deleted successfully {}", response))
                 .doOnError(error -> log.error("Failed to delete question", error));
+    }
+
+    @Override
+    public List<QuestionElasticDocument> getAllQuestionsFromElastic(String query) {
+        return questionElasticRepository.findByTitleContainingOrContentContaining(query,query);
     }
 }

@@ -2,12 +2,15 @@ package com.niladri.Quora.app.controllers.questions;
 
 import com.niladri.Quora.app.dtos.questions.QuestionRequest;
 import com.niladri.Quora.app.dtos.questions.QuestionResponse;
+import com.niladri.Quora.app.models.elasticsearch.QuestionElasticDocument;
 import com.niladri.Quora.app.services.questions.IQuestionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/questions/core")
@@ -50,6 +53,11 @@ public class QuestionController {
                 .doOnSuccess(response -> log.info("Question deleted successfully: {}", response))
                 .doOnError(error -> log.error("Failed to delete question: {}", error.getMessage()))
                 ;
+    }
+
+    @GetMapping("/elastic")
+    public List<QuestionElasticDocument> getAllQuestionsFromElastic(@RequestParam String query) {
+        return questionService.getAllQuestionsFromElastic(query);
     }
 
 
